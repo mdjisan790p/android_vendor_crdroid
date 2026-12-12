@@ -490,4 +490,8 @@
     <!-- Xandroid: Infinix Hot 30i (X669C) panel is 720x1612 90Hz.
          Default peak refresh rate 90 so GSI uses the full panel. -->
     <integer name="config_defaultPeakRefreshRate">90</integer>
+
+    <!-- Xandroid: Infinix Hot 30i (X669C) waterdrop notch cutout,
+         from stock display dump (48dp wide, 36dp deep, centered). -->
+    <string name="config_mainBuiltInDisplayCutout" translatable="false">M -24,0 L -24,36 L 24,36 L 24,0 Z @dp</string>
 </resources>

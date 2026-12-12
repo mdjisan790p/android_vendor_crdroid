@@ -28,4 +28,9 @@
     <dimen name="system_app_widget_background_radius">28dp</dimen>
     <!-- System-provided radius for inner views on app widgets. The resolved value of this resource may change at runtime. -->
     <dimen name="system_app_widget_inner_radius">20dp</dimen>
+
+    <!-- Xandroid: Hot 30i waterdrop notch is 36dp deep, status bar
+         matches it. Rounded corner radius 70px at density 2.0. -->
+    <dimen name="status_bar_height_portrait">36dp</dimen>
+    <dimen name="config_roundedCornerRadius">35dp</dimen>
 </resources>
