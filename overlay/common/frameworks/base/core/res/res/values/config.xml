@@ -494,4 +494,31 @@
     <!-- Xandroid: Infinix Hot 30i (X669C) waterdrop notch cutout,
          from stock display dump (48dp wide, 36dp deep, centered). -->
     <string name="config_mainBuiltInDisplayCutout" translatable="false">M -24,0 L -24,36 L 24,36 L 24,0 Z @dp</string>
+    <!-- Xandroid: snappier ROM animations (Helio G37, 90Hz panel).
+         Stock: short 200 / medium 400 / long 500 / activityShort 150 /
+         activityDefault 220. Shorter durations feel faster without
+         removing animation; user animation-scale setting still applies. -->
+    <integer name="config_shortAnimTime">150</integer>
+    <integer name="config_mediumAnimTime">300</integer>
+    <integer name="config_longAnimTime">400</integer>
+    <integer name="config_activityShortDur">120</integer>
+    <integer name="config_activityDefaultDur">180</integer>
+    <integer name="config_screen_rotation_fade_out">90</integer>
+    <integer name="config_screen_rotation_fade_in">150</integer>
+    <integer name="config_screen_rotation_total_90">220</integer>
+    <integer name="config_screen_rotation_total_180">300</integer>
+    <!-- Xandroid: floating (freeform) windows, best possible on
+         Android 12.1. Title bar + drag + resize come from the
+         platform freeform stack; there is no Android 17-style
+         polished desktop windowing in 12.1 code. -->
+    <bool name="config_freeformWindowManagement">true</bool>
+    <bool name="config_supportsMultiWindow">true</bool>
+    <bool name="config_supportsSplitScreenMultiWindow">true</bool>
+    <!-- 1 = always allow non-resizable apps in multi-window, so
+         more apps can float instead of refusing. -->
+    <integer name="config_supportsNonResizableMultiWindow">1</integer>
+    <!-- -1 = ignore activity min width/height for multi-window. -->
+    <integer name="config_respectsActivityMinWidthHeightMultiWindow">-1</integer>
+    <!-- 2 = nav bar never forced opaque over freeform windows. -->
+    <integer name="config_navBarOpacityMode">2</integer>
 </resources>

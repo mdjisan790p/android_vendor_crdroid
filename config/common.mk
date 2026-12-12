@@ -6,6 +6,22 @@ $(call inherit-product-if-exists, external/faceunlock/config.mk)
 
 PRODUCT_BRAND ?= Xandroid
 
+# Xandroid: lock display density to stock Infinix Hot 30i (X669C)
+# value. Stock vendor build.prop has ro.sf.lcd_density=320
+# (720x1612 panel, density 2.0, sw360dp), but a generic GSI
+# system image can fall back to a different default density,
+# which makes dp-sized game HUD buttons render bigger/thicker
+# than stock even though cloud-saved HUD positions match.
+# Setting it in system props keeps GSI density == stock.
+PRODUCT_PROPERTY_OVERRIDES += \
+    ro.sf.lcd_density=320
+
+# Xandroid: declare freeform window management feature (must pair
+# with config_freeformWindowManagement=true overlay). Installed to
+# product/etc/permissions so PackageManager reports the feature.
+PRODUCT_COPY_FILES += \
+    vendor/lineage/prebuilt/common/etc/permissions/android.software.freeform_window_management.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/android.software.freeform_window_management.xml
+
 PRODUCT_BUILD_PROP_OVERRIDES += BUILD_UTC_DATE=0
 
 ifeq ($(PRODUCT_GMS_CLIENTID_BASE),)

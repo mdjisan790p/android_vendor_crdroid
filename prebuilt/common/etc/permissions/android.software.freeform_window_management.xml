@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Xandroid: device supports freeform (floating) window management.
+     Pairs with config_freeformWindowManagement=true overlay. -->
+<permissions>
+    <feature name="android.software.freeform_window_management" />
+</permissions>
