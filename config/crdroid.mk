@@ -55,3 +55,9 @@ PRODUCT_SYSTEM_EXT_PROPERTIES += \
 PRODUCT_PACKAGES += \
     GameSpace \
     MatLog
+
+# Xandroid
+PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
+    ro.xandroid.version=1.0 \
+    ro.xandroid.base=crDroid-8.13 \
+    ro.xandroid.device=Infinix-X669C
