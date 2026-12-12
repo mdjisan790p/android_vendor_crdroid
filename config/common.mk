@@ -16,6 +16,24 @@ PRODUCT_BRAND ?= Xandroid
 PRODUCT_PROPERTY_OVERRIDES += \
     ro.sf.lcd_density=320
 
+# Xandroid: RAM tuning for 4GB (MemTotal 3898884 kB, Helio G37).
+# NOT ro.config.low_ram (that disables features/recents quality).
+# Dalvik heap already in vendor build.prop (heapsize 512m,
+# heapgrowthlimit 256m) and persists in GSI - left untouched.
+# ZRAM ~2.9GB is vendor/kernel - left untouched.
+# LMKD: use minfree levels tuned for 4GB so cached apps survive
+# longer but foreground/game gets memory before stutter; kill
+# heaviest cached task first, short kill timeout.
+# bg_apps_limit 32: cap cached background processes (default
+# can thrash on 4GB); foreground/service apps unaffected.
+PRODUCT_PROPERTY_OVERRIDES += \
+    ro.lmk.use_minfree_levels=true \
+    ro.lmk.kill_heaviest_task=true \
+    ro.lmk.kill_timeout_ms=100 \
+    ro.lmk.minfree_levels=18432:0,23040:100,27648:200,32256:250,55296:900,80640:950 \
+    ro.sys.fw.bg_apps_limit=32 \
+    persist.sys.fw.bg_apps_limit=32
+
 # Xandroid: declare freeform window management feature (must pair
 # with config_freeformWindowManagement=true overlay). Installed to
 # product/etc/permissions so PackageManager reports the feature.
@@ -253,3 +271,22 @@ endif
 
 -include $(WORKSPACE)/build_env/image-auto-bits.mk
 -include vendor/lineage/config/partner_gms.mk
+
+# Xandroid: call/media volume matching stock X669C (hot30-all dump).
+# Stock dumpsys audio: every stream Max 15, voice call current 13/15,
+# ro.config.special_music_vol_default=13. GSI system lacks these props,
+# AudioService falls back to AOSP defaults (voice call 5 steps,
+# default 3/4 of max) -> call sound much lower than stock.
+# Vendor audio HAL + vendor audio_policy_volumes.xml stay in GSI
+# (earpiece/speaker voice curve 0,-2400 33,-1600 66,-800 100,0),
+# so steps/defaults are the system-side gap.
+PRODUCT_PROPERTY_OVERRIDES += \
+    ro.config.vc_call_vol_steps=15 \
+    ro.config.vc_call_vol_default=13 \
+    ro.config.media_vol_steps=15 \
+    ro.config.media_vol_default=13 \
+    ro.config.alarm_vol_steps=15 \
+    ro.config.system_vol_steps=15 \
+    ro.config.special_music_vol_default=13 \
+    persist.vendor.audiohal.besloudness_state=1 \
+    ro.audio.silent=0
