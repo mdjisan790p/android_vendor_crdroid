@@ -61,3 +61,20 @@ PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
     ro.xandroid.version=1.0 \
     ro.xandroid.base=crDroid-8.13 \
     ro.xandroid.device=Infinix-X669C
+
+# Xandroid: MT6765 SurfaceFlinger phase offsets + MTK perf props
+# from stock system build.prop. GSI replaces system, so these are
+# lost and SF falls back to default phase offsets mismatched with
+# the MTK HWC, causing frame pacing stutter in games.
+PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
+    debug.sf.use_phase_offsets_as_durations=1 \
+    debug.sf.late.sf.duration=27600000 \
+    debug.sf.late.app.duration=20000000 \
+    debug.sf.early.sf.duration=27600000 \
+    debug.sf.early.app.duration=20000000 \
+    debug.sf.earlyGl.sf.duration=27600000 \
+    debug.sf.earlyGl.app.duration=20000000 \
+    debug.sf.hwc.min.duration=17000000 \
+    ro.mtk_perf_simple_start_win=1 \
+    ro.mtk_perf_fast_start_win=1 \
+    ro.mtk_perf_response_time=1
