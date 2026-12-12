@@ -486,4 +486,8 @@
          so without this the jack is never detected and audio keeps
          playing through the phone speaker. -->
     <bool name="config_useDevInputEventForAudioJack">true</bool>
+
+    <!-- Xandroid: Infinix Hot 30i (X669C) panel is 720x1612 90Hz.
+         Default peak refresh rate 90 so GSI uses the full panel. -->
+    <integer name="config_defaultPeakRefreshRate">90</integer>
 </resources>
