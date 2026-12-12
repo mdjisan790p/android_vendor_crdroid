@@ -1,9 +1,17 @@
 # Xandroid Mode core clock control (Infinix Hot 30i X669C, MT6765)
 # Settings > Advance user > Mode sets persist.sys.xandroid.mode;
-# init applies the CPU clock profile by writing cpufreq sysfs.
-# Freq steps are the real OPP table from the device dump:
+# init applies the CPU/GPU clock profile by writing sysfs.
+# CPU freq steps are the real OPP table from the device dump:
 #   policy0 (cpu0-3): 2301000 max ... 900000 min
 #   policy4 (cpu4-7): 1800000 max ... 400000 min
+# GPU OPP table from device (su cat /proc/gpufreq/gpufreq_opp_dump):
+#   [0] 680000  [1] 500000  [2] 400000  (KHz)
+# HARDWARE SAFETY:
+#   - Only stock OPP freq values are written, never above stock max.
+#   - NEVER write gpufreq_fixed_freq_volt or any voltage node.
+#   - GPU control only via ged hal freq nodes; kernel DVFS and the
+#     MTK thermal daemon remain the final cap in every mode.
+#   - 0 on custom_boost/upbound = no constraint (reset to stock DVFS).
 # Writes to absent nodes fail silently (guarded by init).
 
 on property:persist.sys.xandroid.mode=battery
@@ -13,6 +21,9 @@ on property:persist.sys.xandroid.mode=battery
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_min_freq 400000
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq 1484000
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq 1226000
+    write /sys/kernel/ged/hal/custom_boost_gpu_freq 0
+    write /sys/kernel/ged/hal/custom_upbound_gpu_freq 500000
+    write /sys/kernel/ged/hal/gpu_boost_level 0
     write /sys/module/ged/parameters/gx_force_cpu_boost 0
     write /sys/module/ged/parameters/gx_3D_benchmark_on 0
 
@@ -23,6 +34,9 @@ on property:persist.sys.xandroid.mode=balanced
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_min_freq 400000
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq 2301000
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq 1800000
+    write /sys/kernel/ged/hal/custom_boost_gpu_freq 0
+    write /sys/kernel/ged/hal/custom_upbound_gpu_freq 0
+    write /sys/kernel/ged/hal/gpu_boost_level 0
     write /sys/module/ged/parameters/gx_force_cpu_boost 0
     write /sys/module/ged/parameters/gx_3D_benchmark_on 0
 
@@ -33,6 +47,9 @@ on property:persist.sys.xandroid.mode=performance
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq 1800000
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 1879000
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_min_freq 1314000
+    write /sys/kernel/ged/hal/custom_upbound_gpu_freq 680000
+    write /sys/kernel/ged/hal/custom_boost_gpu_freq 500000
+    write /sys/kernel/ged/hal/gpu_boost_level 1
     write /sys/module/ged/parameters/gx_force_cpu_boost 1
     write /sys/module/ged/parameters/gx_3D_benchmark_on 0
 
@@ -43,8 +60,8 @@ on property:persist.sys.xandroid.mode=gaming
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq 1800000
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 2074000
     write /sys/devices/system/cpu/cpufreq/policy4/scaling_min_freq 1491000
-    # GPU push: ged nodes verified in vendor init.mt6765.rc.
-    # NEED: verify gpufreq OPP node on device before claiming GPU freq lock:
-    #   ls /proc/gpufreq/ ; cat /proc/gpufreq/gpufreq_opp_dump
+    write /sys/kernel/ged/hal/custom_upbound_gpu_freq 680000
+    write /sys/kernel/ged/hal/custom_boost_gpu_freq 680000
+    write /sys/kernel/ged/hal/gpu_boost_level 2
     write /sys/module/ged/parameters/gx_force_cpu_boost 1
     write /sys/module/ged/parameters/gx_3D_benchmark_on 1
