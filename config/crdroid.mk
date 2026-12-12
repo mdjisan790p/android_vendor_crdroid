@@ -78,3 +78,8 @@ PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
     ro.mtk_perf_simple_start_win=1 \
     ro.mtk_perf_fast_start_win=1 \
     ro.mtk_perf_response_time=1
+
+# Xandroid: Hot 30i panel is 720x1612, bootanimation sized to it
+# (common.mk defaults to 1080x1920).
+TARGET_SCREEN_WIDTH := 720
+TARGET_SCREEN_HEIGHT := 1612
