@@ -99,3 +99,26 @@ on property:persist.sys.xandroid.mode=gaming
 #   gpu_threshold 90/50. Battery/Balanced restore stock line + 80/40.
 # Never touch tzbattery/tzcharger, never stop thermal daemon;
 # emergency protection stays. Daemon may rewrite on policy switch.
+
+# --- RAM profile (Advance user > RAM, 4GB + 2.9GB ZRAM) ---
+# persist.sys.xandroid.ram=keep|balanced|game; Mode sets it too
+# (Battery=keep, Balanced=balanced, Performance/Gaming=game).
+# ro.lmk.* is boot-only (lmkd reads at start; sys.lmk.minfree_levels
+# is lmkd OUTPUT, not input) so runtime tuning is vm sysfs +
+# persist.sys.fw.bg_apps_limit (AMS cached-app cap, may need reboot
+# to fully apply). Base LMKD tuning is in vendor common.mk props.
+on property:persist.sys.xandroid.ram=keep
+    setprop persist.sys.fw.bg_apps_limit 48
+    write /proc/sys/vm/swappiness 100
+    write /proc/sys/vm/vfs_cache_pressure 50
+
+on property:persist.sys.xandroid.ram=balanced
+    setprop persist.sys.fw.bg_apps_limit 32
+    write /proc/sys/vm/swappiness 100
+    write /proc/sys/vm/vfs_cache_pressure 100
+
+on property:persist.sys.xandroid.ram=game
+    setprop persist.sys.fw.bg_apps_limit 16
+    write /proc/sys/vm/swappiness 60
+    write /proc/sys/vm/vfs_cache_pressure 150
+    write /proc/sys/vm/drop_caches 1
