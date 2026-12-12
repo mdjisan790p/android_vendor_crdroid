@@ -10,7 +10,8 @@
 #   - Only stock OPP freq values are written, never above stock max.
 #   - NEVER write gpufreq_fixed_freq_volt or any voltage node.
 #   - GPU control only via ged hal freq nodes; kernel DVFS and the
-#     MTK thermal daemon remain the final cap in every mode.
+#     MTK thermal daemon stays running; Performance/Gaming only
+#     relax clctm targets within caps below, emergency stays.
 #   - 0 on custom_boost/upbound = no constraint (reset to stock DVFS).
 # Writes to absent nodes fail silently (guarded by init).
 
@@ -26,6 +27,8 @@ on property:persist.sys.xandroid.mode=battery
     write /sys/kernel/ged/hal/gpu_boost_level 0
     write /sys/module/ged/parameters/gx_force_cpu_boost 0
     write /sys/module/ged/parameters/gx_3D_benchmark_on 0
+    write /proc/driver/thermal/clctm "2 85000 55000 43000 48000 75000 51000 343000 6000 281400 4800"
+    write /proc/driver/thermal/clatm_gpu_threshold "80 40"
 
 on property:persist.sys.xandroid.mode=balanced
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_governor schedutil
@@ -39,6 +42,8 @@ on property:persist.sys.xandroid.mode=balanced
     write /sys/kernel/ged/hal/gpu_boost_level 0
     write /sys/module/ged/parameters/gx_force_cpu_boost 0
     write /sys/module/ged/parameters/gx_3D_benchmark_on 0
+    write /proc/driver/thermal/clctm "2 85000 55000 43000 48000 75000 51000 343000 6000 281400 4800"
+    write /proc/driver/thermal/clatm_gpu_threshold "80 40"
 
 on property:persist.sys.xandroid.mode=performance
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_governor schedutil
@@ -52,6 +57,8 @@ on property:persist.sys.xandroid.mode=performance
     write /sys/kernel/ged/hal/gpu_boost_level 1
     write /sys/module/ged/parameters/gx_force_cpu_boost 1
     write /sys/module/ged/parameters/gx_3D_benchmark_on 0
+    write /proc/driver/thermal/clctm "2 90000 60000 45000 50000 80000 56000 343000 6000 281400 4800"
+    write /proc/driver/thermal/clatm_gpu_threshold "80 40"
 
 on property:persist.sys.xandroid.mode=gaming
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_governor schedutil
@@ -65,3 +72,30 @@ on property:persist.sys.xandroid.mode=gaming
     write /sys/kernel/ged/hal/gpu_boost_level 2
     write /sys/module/ged/parameters/gx_force_cpu_boost 1
     write /sys/module/ged/parameters/gx_3D_benchmark_on 1
+    write /proc/driver/thermal/clctm "2 93000 63000 46000 51000 83000 59000 343000 6000 281400 4800"
+    write /proc/driver/thermal/clatm_gpu_threshold "90 50"
+
+# --- Thermal relaxation (Performance/Gaming): ACTIVE, stock-based ---
+# Stock values read from device 2026-12-12 (su cat):
+#   clctm: ctm 2, Target Tj 85000/55000, Tpcb 43000/48000,
+#     Exit Tj 75000/51000, Enter_a 343000 Enter_b 6000,
+#     Exit_a 281400 Exit_b 4800, K_TT 4000, K_SUM_TT_LOW/HIGH 500/500,
+#     MIN_TTJ 65000, CATMP_STEADY_TTJ_DELTA 13500
+#   clatm_gpu_threshold: H 80 L 40
+#   clatm_setting profiles cpu_adaptive_00/01/02 recorded in README;
+#     NOT written (power budgets, daemon-managed).
+# clctm write format (MT6765 mtk_cooler_atm.c), 11 leading fields:
+#   ctm_on MAX_TARGET_TJ STEADY_TARGET_TJ TRIP_TPCB STEADY_TARGET_TPCB
+#   MAX_EXIT_TJ STEADY_EXIT_TJ COEF_AE COEF_BE COEF_AX COEF_BX
+# Mapping: Target Tj 0/2 -> MAX/STEADY, Tpcb 1/2 -> TRIP/STEADY,
+#   Exit Tj 0/2 -> MAX/STEADY_EXIT, Enter_a/b -> COEF_AE/BE,
+#   Exit_a/b -> COEF_AX/BX. Extra read fields (K_TT, K_SUM_TT_*,
+#   MIN/MAX_SUM_TT, MIN_TTJ, CATMP_STEADY_TTJ_DELTA) have no verified
+#   write position, so only the 11 leading fields are written.
+#   VERIFY after mode switch: cat /proc/driver/thermal/clctm
+#   (check extras were not reset to kernel defaults).
+# Relaxation: Performance TJ +5000 (max 90000), Tpcb +2000;
+#   Gaming TJ +8000 (max 93000, absolute cap 95000), Tpcb +3000,
+#   gpu_threshold 90/50. Battery/Balanced restore stock line + 80/40.
+# Never touch tzbattery/tzcharger, never stop thermal daemon;
+# emergency protection stays. Daemon may rewrite on policy switch.
