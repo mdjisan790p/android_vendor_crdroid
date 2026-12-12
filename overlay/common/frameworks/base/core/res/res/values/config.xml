@@ -479,4 +479,11 @@
          This contains the GmsCore package name in GMS sample config as Google hosts a location
          time zone provider in GmsCore. The provider implementation is hosted in GmsCore. -->
     <string name="config_primaryLocationTimeZoneProviderPackageName" translatable="false">com.google.android.gms</string>
+
+    <!-- Wired headset detection via /dev/input event instead of uevent.
+         Needed for MediaTek MT6765 (Infinix Hot 30i X669C) GSI: vendor
+         reports jack state as input event, not /sys/class/switch/h2w,
+         so without this the jack is never detected and audio keeps
+         playing through the phone speaker. -->
+    <bool name="config_useDevInputEventForAudioJack">true</bool>
 </resources>
